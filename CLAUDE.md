@@ -15,23 +15,20 @@ npm install
 npm run build
 
 # Serve locally with live reload
-npx @11ty/eleventy --serve
-
-# Format, lint, and organise imports
-npx @biomejs/biome check --write .
+npm start
 ```
 
-No tests are configured.
+No tests, linter or formatter are configured.
 
 ## Architecture
 
 This is a minimal personal website built with [Eleventy](https://www.11ty.dev/) (static site generator), deployed to Cloudflare Pages.
 
 - `src/` — all source content; Eleventy uses this as its input directory
-- `src/_includes/layout.liquid` — the single shared HTML layout; all CSS lives inline here. Contains page-specific logic keyed on `page.url`: JSON-LD Person schema and `og:type` for `/cv/`, and canonical URL handling for the 404 page. Print styles exist mainly so the CV page prints cleanly (footer hidden, external link URLs printed inline, `.no-print` class available)
-- `src/index.md`, `src/cv.md`, and `src/404.md` — page content in Markdown with Liquid front matter. Front matter variables: `title` (page `<h1>`), `pageTitle` (meta/OG title), `description`, and optionally `permalink`
-- `src/sitemap.liquid` — generates `/sitemap.xml`
+- `src/_includes/layout.liquid` — the single shared HTML layout; all CSS lives inline here. Page-specific differences come from front matter, not `page.url` checks. Print styles exist mainly so the CV page prints cleanly (footer hidden, external link URLs printed inline, `.no-print` class available)
+- `src/_includes/cv-schema.liquid` — JSON-LD Person schema, pulled into the CV page's `<head>` by `headInclude`
+- `src/index.md`, `src/cv.md`, and `src/404.md` — page content in Markdown with Liquid front matter. Front matter variables: `title` (page `<h1>`), `pageTitle` (meta/OG title), `description`, and optionally `permalink`, `ogType` (default `website`), `canonicalPath` (default the page's own URL) and `headInclude` (an `_includes` file to add to `<head>`)
+- `src/sitemap.xml` — static sitemap; add an entry by hand when adding a page
 - `src/_headers` — Cloudflare Pages HTTP security headers (passed through as-is to the build output)
 - `src/robots.txt` — also passed through unchanged
-- `.eleventy.js` — Eleventy config; adds an `isoDate` Liquid filter (using luxon) and configures passthrough copy for `robots.txt` and `_headers`. Note: luxon is not a direct dependency in `package.json` — it resolves as a transitive dependency of Eleventy
-- `biome.json` — Biome linter/formatter config: tabs for indentation, double quotes for JS strings
+- `.eleventy.js` — Eleventy config; sets the input directory and copies `robots.txt`, `_headers` and `sitemap.xml` through unchanged
